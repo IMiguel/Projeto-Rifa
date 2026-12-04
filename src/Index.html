@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <?!= include_('Styles'); ?>
+  </head>
+  <body>
+    <header class="hero">
+      <h1>Rifa Solidária do Lázaro 🐱</h1>
+      <p>Ajude a custear a cirurgia do Lázaro. Escolha seus números e pague via Pix.</p>
+    </header>
+
+    <main>
+      <div class="legenda">
+        <span><i class="dot dot--livre"></i> Disponível</span>
+        <span><i class="dot dot--ocupado"></i> Indisponível</span>
+        <span><i class="dot dot--selecionado"></i> Selecionado</span>
+      </div>
+
+      <p id="status" class="status">Carregando números...</p>
+      <div id="grid" class="grid" aria-live="polite"></div>
+    </main>
+
+    <footer class="resumo" id="resumo" hidden>
+      <div>
+        <strong id="resumo-qtd">0 números</strong>
+        <span id="resumo-total">R$ 0,00</span>
+      </div>
+      <button id="btn-continuar" type="button">Continuar</button>
+    </footer>
+
+    <?!= include_('ClientScript'); ?>
+  </body>
+</html>

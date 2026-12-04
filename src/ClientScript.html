@@ -1,0 +1,71 @@
+<script>
+  (function () {
+    'use strict';
+
+    const state = { valorNumero: 0, selecionados: new Set() };
+
+    const el = {
+      grid: document.getElementById('grid'),
+      status: document.getElementById('status'),
+      resumo: document.getElementById('resumo'),
+      qtd: document.getElementById('resumo-qtd'),
+      total: document.getElementById('resumo-total'),
+      btnContinuar: document.getElementById('btn-continuar'),
+    };
+
+    const formatBRL = (valor) =>
+      valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    function renderGrid(numeros) {
+      const fragment = document.createDocumentFragment();
+      numeros.forEach(({ numero, disponivel }) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'num';
+        btn.textContent = String(numero).padStart(2, '0');
+        btn.dataset.numero = numero;
+        btn.disabled = !disponivel;
+        fragment.appendChild(btn);
+      });
+      el.grid.replaceChildren(fragment);
+    }
+
+    function renderResumo() {
+      const qtd = state.selecionados.size;
+      el.resumo.hidden = qtd === 0;
+      el.qtd.textContent = `${qtd} número${qtd === 1 ? '' : 's'}`;
+      el.total.textContent = formatBRL(qtd * state.valorNumero);
+    }
+
+    // Delegação de eventos: um único listener para todos os botões do grid.
+    el.grid.addEventListener('click', (event) => {
+      const btn = event.target.closest('.num');
+      if (!btn || btn.disabled) return;
+      const numero = Number(btn.dataset.numero);
+      if (state.selecionados.has(numero)) {
+        state.selecionados.delete(numero);
+      } else {
+        state.selecionados.add(numero);
+      }
+      btn.classList.toggle('selecionado');
+      renderResumo();
+    });
+
+    el.btnContinuar.addEventListener('click', () => {
+      // Próximo passo: formulário (nome/WhatsApp) + reservarNumeros() + exibir Pix.
+      alert('Em breve: reserva e pagamento via Pix.');
+    });
+
+    google.script.run
+      .withSuccessHandler((info) => {
+        state.valorNumero = info.valorNumero;
+        el.status.textContent = info.numeros.length ? '' : 'Nenhum número cadastrado ainda.';
+        renderGrid(info.numeros);
+      })
+      .withFailureHandler((err) => {
+        console.error(err);
+        el.status.textContent = 'Não foi possível carregar os números. Tente novamente.';
+      })
+      .getRifaInfo();
+  })();
+</script>
