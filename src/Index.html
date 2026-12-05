@@ -9,6 +9,7 @@
     <header class="hero">
       <h1>Rifa Solidária do Lázaro 🐱</h1>
       <p>Ajude a custear a cirurgia do Lázaro. Escolha seus números e pague via Pix.</p>
+      <p id="contador-disponiveis" class="contador" hidden></p>
     </header>
 
     <main>
@@ -18,17 +19,135 @@
         <span><i class="dot dot--selecionado"></i> Selecionado</span>
       </div>
 
+      <section id="controles" class="controles" hidden>
+        <div class="acoes-rapidas">
+          <label class="filtro-toggle">
+            <input type="checkbox" id="chk-disponiveis">
+            <span>Só disponíveis</span>
+          </label>
+          <button id="btn-aleatorio" type="button" class="btn-secundario">
+            🎲 Escolher aleatório
+          </button>
+        </div>
+
+        <p id="feedback-rapido" class="feedback-rapido" aria-live="polite" hidden></p>
+        <div id="tabs" class="tabs" role="tablist" aria-label="Faixas de números"></div>
+      </section>
+
       <p id="status" class="status">Carregando números...</p>
       <div id="grid" class="grid" aria-live="polite"></div>
     </main>
 
     <footer class="resumo" id="resumo" hidden>
-      <div>
+      <div class="resumo-info">
         <strong id="resumo-qtd">0 números</strong>
         <span id="resumo-total">R$ 0,00</span>
       </div>
-      <button id="btn-continuar" type="button">Continuar</button>
+      <div class="resumo-acoes">
+        <button id="btn-limpar" type="button" class="btn-texto">Limpar</button>
+        <button id="btn-continuar" type="button" class="btn-primario">Continuar</button>
+      </div>
     </footer>
+
+    <!-- Modal de Reserva e Pagamento Pix (div overlay para compatibilidade com WebViews do Instagram/WhatsApp) -->
+    <div id="modal-backdrop" class="modal-backdrop" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+        <div class="modal-header">
+          <h2 id="modal-titulo">Confirmar reserva</h2>
+          <button id="btn-fechar-modal" type="button" class="btn-fechar" aria-label="Fechar">✕</button>
+        </div>
+
+        <!-- Etapa 1: Formulário Nome + WhatsApp -->
+        <form id="form-reserva" novalidate>
+          <div class="modal-resumo">
+            <p class="modal-resumo-label">Números escolhidos:</p>
+            <p id="modal-numeros" class="modal-numeros"></p>
+            <p class="modal-valor">Total: <strong id="modal-total">R$ 0,00</strong></p>
+          </div>
+
+          <div class="campo">
+            <label for="input-nome">Seu nome completo</label>
+            <input
+              id="input-nome"
+              name="nome"
+              type="text"
+              autocomplete="name"
+              placeholder="Ex: Maria da Silva"
+              maxlength="100"
+              required
+            >
+          </div>
+
+          <div class="campo">
+            <label for="input-whatsapp">WhatsApp (com DDD)</label>
+            <input
+              id="input-whatsapp"
+              name="whatsapp"
+              type="tel"
+              inputmode="numeric"
+              autocomplete="tel"
+              placeholder="(11) 99999-9999"
+              maxlength="16"
+              required
+            >
+          </div>
+
+          <p id="modal-erro" class="modal-erro" role="alert" hidden></p>
+
+          <button id="btn-confirmar-reserva" type="submit" class="btn-primario btn-bloco">
+            Gerar Pix
+          </button>
+          <p id="modal-aviso-expiracao" class="modal-dica"></p>
+        </form>
+
+        <!-- Etapa 2: Pagamento Pix (QR Code + Copia e Cola + Verificação automática) -->
+        <div id="etapa-pix" class="etapa-pix" hidden>
+          <div class="modal-resumo">
+            <p class="modal-resumo-label">Pedido <strong id="pix-pedido-id"></strong></p>
+            <p id="pix-numeros" class="modal-numeros"></p>
+            <p class="modal-valor">Valor: <strong id="pix-total"></strong></p>
+          </div>
+
+          <p id="pix-timer" class="pix-timer"></p>
+
+          <div class="pix-qr-box">
+            <img id="pix-qr-img" alt="QR Code Pix para pagamento" width="220" height="220">
+          </div>
+
+          <div class="campo">
+            <label for="pix-copia-cola">Pix Copia e Cola</label>
+            <textarea id="pix-copia-cola" class="pix-textarea" rows="3" readonly></textarea>
+          </div>
+
+          <button id="btn-copiar-pix" type="button" class="btn-primario btn-bloco">
+            📋 Copiar código Pix
+          </button>
+
+          <p id="pix-status-texto" class="pix-status">
+            ⏳ Aguardando confirmação automática do pagamento...
+          </p>
+
+          <button id="btn-verificar-agora" type="button" class="btn-secundario btn-bloco">
+            Já paguei, verificar agora
+          </button>
+        </div>
+
+        <!-- Etapa 3: Pagamento Confirmado -->
+        <div id="etapa-pago" class="reserva-sucesso" hidden>
+          <div class="sucesso-badge">🎉 Pagamento confirmado!</div>
+          <p class="sucesso-pedido">Pedido: <strong id="pago-pedido-id"></strong></p>
+          <p class="sucesso-detalhe">Seus números garantidos: <strong id="pago-numeros"></strong></p>
+          <p class="sucesso-detalhe">Total pago: <strong id="pago-total"></strong></p>
+          <p class="sucesso-nota">
+            Muito obrigado por ajudar na cirurgia do Lázaro! 🐱❤️<br>
+            Seus números já foram confirmados automaticamente. Não precisa enviar comprovante.
+          </p>
+          <button id="btn-concluir-pago" type="button" class="btn-primario btn-bloco">
+            Voltar para a rifa
+          </button>
+        </div>
+      </div>
+    </div>
 
     <?!= include_('ClientScript'); ?>
   </body>
