@@ -13,8 +13,8 @@
   - Aba `Numeros`: colunas `numero, status, pedidoId, reservadoEm, nome, whatsapp` (status: `DISPONIVEL`, `RESERVADO`, `PAGO`).
   - Aba `Pedidos`: colunas `pedidoId, numeros, valorTotal, status, paymentId, nome, whatsapp, criadoEm, pagoEm` (status: `PENDENTE`, `PAGO`, `EXPIRADO`, `CANCELADO`).
   - Aba `Configuracoes`: pares `chave, valor` com padrões `TOTAL_NUMEROS = 500`, `VALOR_NUMERO = 5`, `MINUTOS_EXPIRACAO = 20`.
-- **Desenvolvimento e Deploy:** `clasp` com `rootDir: src` (isolando código `.gs`/`.html` e `appsscript.json` da documentação local) e versionamento no GitHub (`IMiguel/Projeto-Rifa`).
-- **Gateway de Pagamento:** API Pix do Mercado Pago (Checkout Transparente / endpoint `/v1/payments`) com baixa automática via Webhook.
+- **Desenvolvimento e Deploy:** `clasp` com `rootDir: src` (isolando código `.gs`/`.html` e `appsscript.json` da documentação local) e repositório público no GitHub (`IMiguel/Projeto-Rifa`, sem segredos versionados) com GitHub Pages ativo em `main → /docs`.
+- **Gateway de Pagamento:** API Pix do Mercado Pago em **Produção** (Checkout Transparente / API de Payments `/v1/payments`, chave Pix aleatória ativa na conta recebedora) com baixa automática via Webhook.
 
 ## 3. Restrições e Regras de Negócio
 - **Baixa 100% automática:** Nenhum comprovante manual deve ser exigido do comprador; a confirmação de pagamento ocorre via webhook do Mercado Pago.
@@ -47,7 +47,8 @@
 - ✅ Estrutura inicial com `clasp` (`rootDir: src`), GitHub e configuração automática da planilha (500 números).
 - ✅ Navegação mobile (abas por centena, filtro, sorteio aleatório), modal de reserva (Nome + WhatsApp), `LockService` e expiração automática (testado).
 - ✅ Integração completa com API Pix do Mercado Pago (`POST /v1/payments`, QR Code + Copia e Cola, polling no modal, baixa automática no `doPost(e)` e ferramentas de teste/reconciliação no menu `Rifa`) — testada em produção com R$ 5,00.
-- ✅ Frontend estático em `docs/` pronto para GitHub Pages + API JSON no `Code.gs` — **aguardando atualizar a implantação no Apps Script, fazer `git push` e ativar o GitHub Pages (`/docs`)**.
+- ✅ Frontend estático em `docs/` publicado no GitHub Pages (`https://imiguel.github.io/Projeto-Rifa/`) + API JSON no `Code.gs` — **testado com sucesso no celular de terceiro (janela normal via WhatsApp), validando carregamento (`GET`) e geração de QR Code Pix (`POST`)**.
+- ⏳ **Próximos passos ao retomar:** ajustes finais (visual/conteúdo da campanha e melhorias desejadas), limpeza dos dados de teste na planilha (`Numeros` e `Pedidos`) e encurtamento do link para divulgação oficial.
 
 ## 6. Fora de Escopo (MVP)
 - Pagamento por cartão de crédito ou boleto (apenas Pix).
@@ -61,3 +62,4 @@
 - **05/12/2026 (v4 — `/sync-context`):** Documentado o schema exato das 3 abas e seus estados válidos, fuso/configuração do Web App (`America/Sao_Paulo`), regras de privacidade e visibilidade (`_` e `assertAdmin_`), menu administrativo `Rifa` e status atual das etapas após validação da reserva e expiração.
 - **05/12/2026 (v5):** Implementada integração Pix com Mercado Pago em 2 fases (com rollback), validação ativa Zero-Trust de webhook no `doPost(e)`, `payer.email` técnico automático, margem de 2 min na expiração, tela de QR Code + Copia e Cola + polling no modal e menu de teste/reconciliação.
 - **05/12/2026 (v6):** Migrado frontend público para pasta `docs/` (GitHub Pages) consumindo o Google Apps Script como API JSON (`doGet`/`doPost` com `credentials: 'omit'` e `text/plain` no `POST`), resolvendo definitivamente o bug de múltiplas contas Google em celulares.
+- **05/12/2026 (v7 — `/sync-context`):** Registrada ativação oficial do GitHub Pages (`main → /docs`, repo público sem segredos), validação ponta a ponta no celular de terceiro em janela normal (`GET` + `POST` gerando QR Code Pix em produção) e checklist final de pré-lançamento para a próxima sessão.
