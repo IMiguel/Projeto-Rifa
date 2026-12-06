@@ -3,18 +3,60 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Rifa Solidária do Lázaro 🐱</title>
-    <meta name="description" content="Ajude a custear a cirurgia do gatinho Lázaro! Escolha seus números por R$ 5,00 e pague via Pix com confirmação automática.">
-    <meta property="og:title" content="Rifa Solidária do Lázaro 🐱">
-    <meta property="og:description" content="Ajude a custear a cirurgia do Lázaro! Números a R$ 5,00 com Pix automático.">
+    <title>Mega da Miada 🐱 — Rifa Solidária do Lázaro</title>
+    <meta name="description" content="Mega da Miada em prol da cirurgia do gatinho Lázaro! Prêmio de R$ 300,00 no dia 31/12/2026. Números a R$ 5,00 com Pix automático.">
+    <meta property="og:title" content="Mega da Miada 🐱 — Prêmio de R$ 300,00">
+    <meta property="og:description" content="Ajude na cirurgia do gatinho Lázaro! Sorteio dia 31/12/2026 • Prêmio de R$ 300,00 • R$ 5,00 por número com Pix automático.">
     <meta property="og:type" content="website">
     <link rel="stylesheet" href="./styles.css">
   </head>
   <body>
     <header class="hero">
-      <h1>Rifa Solidária do Lázaro 🐱</h1>
-      <p>Ajude a custear a cirurgia do Lázaro. Escolha seus números e pague via Pix.</p>
-      <p id="contador-disponiveis" class="contador" hidden></p>
+      <div class="hero-card">
+        <div class="hero-avatar" aria-hidden="true">
+          <img id="foto-lazaro" class="hero-avatar-img" src="./lazaro.jpg" alt="Foto do gatinho Lázaro">
+          <span id="foto-lazaro-fallback" class="hero-avatar-fallback" hidden>🐱</span>
+        </div>
+
+        <span class="hero-badge">🐾 Rifa Solidária • Cirurgia do Lázaro</span>
+        <h1>Mega da Miada</h1>
+        <p class="hero-desc">
+          Ajude o <strong>Lázaro</strong> (nosso gatinho laranja 🧡) a fazer sua cirurgia!
+          Escolha seus números, pague via Pix e tenha confirmação 100% automática.
+        </p>
+
+        <div class="info-cards">
+          <div class="info-card info-card--destaque">
+            <span class="info-label">🏆 Prêmio</span>
+            <strong class="info-valor">R$ 300,00</strong>
+            <span class="info-sub">via Pix</span>
+          </div>
+          <div class="info-card">
+            <span class="info-label">📅 Sorteio</span>
+            <strong class="info-valor">31/12/2026</strong>
+            <span class="info-sub">Virada do ano</span>
+          </div>
+          <div class="info-card">
+            <span class="info-label">🎟️ Bilhete</span>
+            <strong class="info-valor" id="info-valor-numero">R$ 5,00</strong>
+            <span class="info-sub">cada número</span>
+          </div>
+        </div>
+
+        <div id="progresso-box" class="progresso-box" hidden>
+          <div class="progresso-topo">
+            <span id="progresso-vendidos">0 garantidos</span>
+            <span id="progresso-disponiveis">500 disponíveis</span>
+          </div>
+          <div class="progresso-trilha" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progresso-barra-aria">
+            <div id="progresso-fill" class="progresso-fill"></div>
+          </div>
+        </div>
+
+        <button id="btn-abrir-meus-numeros" type="button" class="btn-meus-numeros">
+          🔎 Já participou? Consultar meus números
+        </button>
+      </div>
     </header>
 
     <main>
@@ -41,6 +83,10 @@
 
       <p id="status" class="status">Carregando números...</p>
       <div id="grid" class="grid" aria-live="polite"></div>
+
+      <p class="rodape-info">
+        🧡 Mega da Miada • Sorteio em 31/12/2026 • Prêmio de R$ 300,00 • Em prol da cirurgia do Lázaro.
+      </p>
     </main>
 
     <footer class="resumo" id="resumo" hidden>
@@ -54,7 +100,7 @@
       </div>
     </footer>
 
-    <!-- Modal de Reserva e Pagamento Pix (div overlay para 100% de compatibilidade em WebViews do Instagram/WhatsApp) -->
+    <!-- Modal 1: Reserva e Pagamento Pix -->
     <div id="modal-backdrop" class="modal-backdrop" hidden>
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
         <div class="modal-header">
@@ -105,7 +151,7 @@
           <p id="modal-aviso-expiracao" class="modal-dica"></p>
         </form>
 
-        <!-- Etapa 2: Pagamento Pix (QR Code + Copia e Cola + Verificação automática) -->
+        <!-- Etapa 2: Pagamento Pix -->
         <div id="etapa-pix" class="etapa-pix" hidden>
           <div class="modal-resumo">
             <p class="modal-resumo-label">Pedido <strong id="pix-pedido-id"></strong></p>
@@ -144,13 +190,49 @@
           <p class="sucesso-detalhe">Seus números garantidos: <strong id="pago-numeros"></strong></p>
           <p class="sucesso-detalhe">Total pago: <strong id="pago-total"></strong></p>
           <p class="sucesso-nota">
-            Muito obrigado por ajudar na cirurgia do Lázaro! 🐱❤️<br>
-            Seus números já foram confirmados automaticamente. Não precisa enviar comprovante.
+            Muito obrigado por ajudar na cirurgia do Lázaro! 🐱🧡<br>
+            Seus números já estão confirmados automaticamente para o sorteio do dia <strong>31/12/2026</strong>. Não precisa enviar comprovante!
           </p>
           <button id="btn-concluir-pago" type="button" class="btn-primario btn-bloco">
             Voltar para a rifa
           </button>
         </div>
+      </div>
+    </div>
+
+    <!-- Modal 2: Consulta "Meus Números" -->
+    <div id="modal-consulta-backdrop" class="modal-backdrop" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-consulta-titulo">
+        <div class="modal-header">
+          <h2 id="modal-consulta-titulo">🔎 Meus números</h2>
+          <button id="btn-fechar-consulta" type="button" class="btn-fechar" aria-label="Fechar">✕</button>
+        </div>
+
+        <form id="form-consulta" novalidate>
+          <p class="consulta-desc">
+            Digite o mesmo WhatsApp (com DDD) usado na reserva para conferir seus números confirmados.
+          </p>
+          <div class="campo">
+            <label for="input-consulta-whatsapp">WhatsApp (com DDD)</label>
+            <input
+              id="input-consulta-whatsapp"
+              type="tel"
+              inputmode="numeric"
+              autocomplete="tel"
+              placeholder="(11) 99999-9999"
+              maxlength="16"
+              required
+            >
+          </div>
+
+          <p id="consulta-erro" class="modal-erro" role="alert" hidden></p>
+
+          <button id="btn-buscar-numeros" type="submit" class="btn-primario btn-bloco">
+            Buscar meus números
+          </button>
+        </form>
+
+        <div id="consulta-resultado" class="consulta-resultado" aria-live="polite"></div>
       </div>
     </div>
 

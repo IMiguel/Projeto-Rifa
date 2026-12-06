@@ -10,6 +10,7 @@
  * Rotas JSON:
  *   GET ?action=info
  *   GET ?action=status&pedidoId=PED-XXXXXXXX
+ *   GET ?action=meus-numeros&whatsapp=11999998888
  */
 function doGet(e) {
   const action = e && e.parameter ? String(e.parameter.action || '').trim() : '';
@@ -39,9 +40,22 @@ function doGet(e) {
     }
   }
 
+  if (action === 'meus-numeros') {
+    try {
+      const whatsapp = e.parameter.whatsapp || '';
+      return jsonResponse_(consultarMeusNumeros(whatsapp));
+    } catch (err) {
+      console.error('Erro em doGet(meus-numeros): %s', err);
+      return jsonResponse_({
+        ok: false,
+        error: err && err.message ? err.message : 'Erro ao consultar seus números.',
+      });
+    }
+  }
+
   return HtmlService.createTemplateFromFile('Index')
     .evaluate()
-    .setTitle('Rifa Solidária do Lázaro')
+    .setTitle('Mega da Miada — Rifa Solidária do Lázaro')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }

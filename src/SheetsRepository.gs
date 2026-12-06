@@ -246,6 +246,25 @@ function listPedidosPendentesComPaymentId_() {
   return resultado;
 }
 
+/** Lista todos os pedidos vinculados exatamente a um WhatsApp normalizado (10-11 dígitos). */
+function listPedidosByWhatsapp_(whatsappDigits) {
+  const alvo = String(whatsappDigits || '').replace(/\D/g, '');
+  if (!alvo) return [];
+  const rows = getPedidosRows_();
+  const resultado = [];
+
+  for (let i = 0; i < rows.length; i++) {
+    let tel = String(rows[i][COL_PEDIDOS.WHATSAPP] || '').replace(/\D/g, '');
+    if ((tel.length === 12 || tel.length === 13) && tel.startsWith('55')) {
+      tel = tel.slice(2);
+    }
+    if (tel === alvo) {
+      resultado.push(mapPedidoRow_(rows[i], i + 2));
+    }
+  }
+  return resultado;
+}
+
 /** Atualiza o paymentId de um pedido existente na aba Pedidos. */
 function atualizarPaymentIdPedido_(pedidoId, paymentId) {
   const pedido = findPedidoById_(pedidoId);

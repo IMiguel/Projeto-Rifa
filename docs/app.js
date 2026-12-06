@@ -21,13 +21,22 @@
     soDisponiveis: false,
     selecionados: new Set(),
     enviando: false,
+    buscandoConsulta: false,
     etapaModal: 'fechado', // 'fechado' | 'form' | 'pix' | 'pago'
     pedidoAtual: null,
     verificandoStatus: false,
   };
 
   const el = {
-    contador: document.getElementById('contador-disponiveis'),
+    fotoLazaro: document.getElementById('foto-lazaro'),
+    fotoLazaroFallback: document.getElementById('foto-lazaro-fallback'),
+    infoValorNumero: document.getElementById('info-valor-numero'),
+    progressoBox: document.getElementById('progresso-box'),
+    progressoVendidos: document.getElementById('progresso-vendidos'),
+    progressoDisponiveis: document.getElementById('progresso-disponiveis'),
+    progressoBarraAria: document.getElementById('progresso-barra-aria'),
+    progressoFill: document.getElementById('progresso-fill'),
+    btnAbrirMeusNumeros: document.getElementById('btn-abrir-meus-numeros'),
     controles: document.getElementById('controles'),
     chkDisponiveis: document.getElementById('chk-disponiveis'),
     btnAleatorio: document.getElementById('btn-aleatorio'),
@@ -66,12 +75,29 @@
     pagoNumeros: document.getElementById('pago-numeros'),
     pagoTotal: document.getElementById('pago-total'),
     btnConcluirPago: document.getElementById('btn-concluir-pago'),
+    modalConsultaBackdrop: document.getElementById('modal-consulta-backdrop'),
+    btnFecharConsulta: document.getElementById('btn-fechar-consulta'),
+    formConsulta: document.getElementById('form-consulta'),
+    inputConsultaWhatsapp: document.getElementById('input-consulta-whatsapp'),
+    consultaErro: document.getElementById('consulta-erro'),
+    btnBuscarNumeros: document.getElementById('btn-buscar-numeros'),
+    consultaResultado: document.getElementById('consulta-resultado'),
   };
 
   let feedbackTimer = null;
   let countdownTimer = null;
   let pollingTimer = null;
   let copiarTimer = null;
+
+  // --- Fallback elegante se docs/lazaro.jpg ainda não existir ---
+  function ativarFallbackFoto() {
+    el.fotoLazaro.hidden = true;
+    el.fotoLazaroFallback.hidden = false;
+  }
+  el.fotoLazaro.addEventListener('error', ativarFallbackFoto);
+  if (el.fotoLazaro.complete && el.fotoLazaro.naturalWidth === 0) {
+    ativarFallbackFoto();
+  }
 
   // --- Camada de API (fetch sem cookies para evitar multi-login bug do Google) ---
 
@@ -90,7 +116,6 @@
   }
 
   async function apiReservar(payload) {
-    // Content-Type text/plain evita preflight OPTIONS (Apps Script não responde OPTIONS).
     const res = await fetch(API_URL, {
       method: 'POST',
       credentials: 'omit',
@@ -104,6 +129,17 @@
 
   async function apiVerificarStatus(pedidoId) {
     const url = `${API_URL}?action=status&pedidoId=${encodeURIComponent(pedidoId)}`;
+    const res = await fetch(url, {
+      method: 'GET',
+      credentials: 'omit',
+      redirect: 'follow',
+    });
+    if (!res.ok) throw new Error(`Erro HTTP ${res.status}`);
+    return res.json();
+  }
+
+  async function apiConsultarMeusNumeros(whatsappDigits) {
+    const url = `${API_URL}?action=meus-numeros&whatsapp=${encodeURIComponent(whatsappDigits)}`;
     const res = await fetch(url, {
       method: 'GET',
       credentials: 'omit',
@@ -156,15 +192,22 @@
     return faixas;
   }
 
-  function renderContador() {
+  function renderProgresso() {
     const total = state.numeros.length;
     if (!total) {
-      el.contador.hidden = true;
+      el.progressoBox.hidden = true;
       return;
     }
     const disponiveis = state.numeros.filter((n) => n.disponivel).length;
-    el.contador.textContent = `${disponiveis} de ${total} números disponíveis`;
-    el.contador.hidden = false;
+    const garantidos = total - disponiveis;
+    const pct = Math.min(100, Math.round((garantidos / total) * 100));
+
+    el.infoValorNumero.textContent = formatBRL(state.valorNumero);
+    el.progressoVendidos.textContent = `${garantidos} de ${total} garantidos (${pct}%)`;
+    el.progressoDisponiveis.textContent = `${disponiveis} disponíveis`;
+    el.progressoFill.style.width = `${pct}%`;
+    el.progressoBarraAria.setAttribute('aria-valuenow', String(pct));
+    el.progressoBox.hidden = false;
   }
 
   function renderTabs() {
@@ -236,7 +279,7 @@
 
   function renderTudo() {
     el.controles.hidden = state.numeros.length === 0;
-    renderContador();
+    renderProgresso();
     renderTabs();
     renderGrid();
     renderResumo();
@@ -270,6 +313,8 @@
       }
     }
   }
+
+  // --- Modal 1: Reserva e Pix ---
 
   function pararMonitoramentoPix() {
     clearInterval(countdownTimer);
@@ -475,6 +520,73 @@
     }
   }
 
+  // --- Modal 2: Consulta "Meus Números" ---
+
+  function mostrarErroConsulta(msg) {
+    el.consultaErro.textContent = msg;
+    el.consultaErro.hidden = !msg;
+  }
+
+  function abrirModalConsulta() {
+    mostrarErroConsulta('');
+    el.consultaResultado.replaceChildren();
+    el.modalConsultaBackdrop.hidden = false;
+    el.inputConsultaWhatsapp.focus();
+  }
+
+  function fecharModalConsulta() {
+    if (state.buscandoConsulta) return;
+    el.modalConsultaBackdrop.hidden = true;
+  }
+
+  function renderResultadoConsulta(pedidos) {
+    el.consultaResultado.replaceChildren();
+
+    if (!pedidos || !pedidos.length) {
+      const p = document.createElement('p');
+      p.className = 'consulta-vazio';
+      p.textContent = 'Nenhum número pago ou reserva ativa encontrada para este WhatsApp.';
+      el.consultaResultado.appendChild(p);
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    pedidos.forEach((pedido) => {
+      const card = document.createElement('div');
+      card.className = 'pedido-card';
+
+      const topo = document.createElement('div');
+      topo.className = 'pedido-card-topo';
+
+      const idSpan = document.createElement('span');
+      idSpan.className = 'pedido-card-id';
+      idSpan.textContent = pedido.pedidoId;
+
+      const badge = document.createElement('span');
+      const isPago = pedido.status === 'PAGO';
+      badge.className = 'pedido-badge ' + (isPago ? 'pedido-badge--pago' : 'pedido-badge--pendente');
+      badge.textContent = isPago ? '✅ Pago e confirmado' : '⏳ Aguardando Pix';
+
+      topo.appendChild(idSpan);
+      topo.appendChild(badge);
+
+      const numerosEl = document.createElement('p');
+      numerosEl.className = 'pedido-card-numeros';
+      numerosEl.textContent = `Números: ${pedido.numerosTexto}`;
+
+      const metaEl = document.createElement('p');
+      metaEl.className = 'pedido-card-meta';
+      metaEl.textContent = `Valor: ${formatBRL(pedido.valorTotal)}`;
+
+      card.appendChild(topo);
+      card.appendChild(numerosEl);
+      card.appendChild(metaEl);
+      fragment.appendChild(card);
+    });
+
+    el.consultaResultado.appendChild(fragment);
+  }
+
   // --- Eventos ---
 
   el.tabs.addEventListener('click', (event) => {
@@ -542,11 +654,54 @@
     }
   });
 
+  el.btnAbrirMeusNumeros.addEventListener('click', abrirModalConsulta);
+  el.btnFecharConsulta.addEventListener('click', fecharModalConsulta);
+  el.modalConsultaBackdrop.addEventListener('click', (event) => {
+    if (event.target === el.modalConsultaBackdrop) fecharModalConsulta();
+  });
+
   el.btnCopiarPix.addEventListener('click', copiarCodigoPix);
   el.btnVerificarAgora.addEventListener('click', () => checarStatusPagamento(true));
 
   el.inputWhatsapp.addEventListener('input', () => {
     el.inputWhatsapp.value = formatWhatsappMask(el.inputWhatsapp.value);
+  });
+  el.inputConsultaWhatsapp.addEventListener('input', () => {
+    el.inputConsultaWhatsapp.value = formatWhatsappMask(el.inputConsultaWhatsapp.value);
+  });
+
+  el.formConsulta.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (state.buscandoConsulta) return;
+
+    const digits = el.inputConsultaWhatsapp.value.replace(/\D/g, '');
+    if (digits.length < 10 || digits.length > 11) {
+      mostrarErroConsulta('Informe um WhatsApp válido com DDD (ex: (11) 99999-9999).');
+      el.inputConsultaWhatsapp.focus();
+      return;
+    }
+
+    mostrarErroConsulta('');
+    el.consultaResultado.replaceChildren();
+    state.buscandoConsulta = true;
+    el.btnBuscarNumeros.disabled = true;
+    el.btnBuscarNumeros.textContent = 'Buscando...';
+
+    try {
+      const res = await apiConsultarMeusNumeros(digits);
+      if (!res || !res.ok) {
+        mostrarErroConsulta((res && res.error) || 'Não foi possível consultar agora. Tente novamente.');
+        return;
+      }
+      renderResultadoConsulta(res.pedidos);
+    } catch (err) {
+      console.error(err);
+      mostrarErroConsulta('Erro de conexão ao consultar seus números. Tente novamente.');
+    } finally {
+      state.buscandoConsulta = false;
+      el.btnBuscarNumeros.disabled = false;
+      el.btnBuscarNumeros.textContent = 'Buscar meus números';
+    }
   });
 
   el.formReserva.addEventListener('submit', async (event) => {

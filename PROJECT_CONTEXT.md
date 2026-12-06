@@ -1,19 +1,21 @@
-# Contexto do Projeto: Rifa Solidária Automática (Cirurgia do Lázaro)
+# Contexto do Projeto: Mega da Miada — Rifa Solidária Automática (Cirurgia do Lázaro)
 
 ## 1. Objetivo e Público
+- **Nome da campanha:** Mega da Miada (Rifa Solidária do Lázaro).
 - **Objetivo:** Criar uma plataforma web de rifa online 100% automática, acessível por link direto (Instagram, WhatsApp, Facebook), onde participantes escolhem números disponíveis, pagam via Pix (QR Code / Copia e Cola) e têm seus números confirmados automaticamente sem precisar enviar comprovantes.
-- **Propósito:** Arrecadar fundos para custear a cirurgia do gatinho Lázaro.
+- **Propósito:** Arrecadar fundos para custear a cirurgia do gatinho laranja Lázaro.
+- **Prêmio e sorteio:** Prêmio de R$ 300,00 (via Pix) com sorteio em **31 de dezembro de 2026**.
 - **Quantidade e valor:** 500 números (`001` a `500`) a R$ 5,00 cada (meta de R$ 2.500,00), com possibilidade de seleção de múltiplos números em uma única cobrança.
 - **Público:** Apoiadores e doadores acessando principalmente via celular (mobile-first) e o administrador da rifa.
 
 ## 2. Stack e Ambiente
-- **Frontend e Hospedagem Pública:** HTML5, CSS3 e JavaScript puro (Vanilla JS) na pasta `docs/` (`index.html`, `styles.css`, `app.js`), publicado gratuitamente via **GitHub Pages** (`https://imiguel.github.io/Projeto-Rifa/`), responsivo (mobile-first) para funcionar sem falhas nos navegadores internos do Instagram e WhatsApp.
-- **Backend (API JSON + Webhook):** Google Apps Script (V8, fuso `America/Sao_Paulo`, publicado como Web App com `executeAs: USER_DEPLOYING` e `access: ANYONE_ANONYMOUS`), usando `doGet` (`?action=info` e `?action=status`) e `doPost` (`action: 'reservar'` e webhooks do Mercado Pago).
+- **Frontend e Hospedagem Pública:** HTML5, CSS3 e JavaScript puro (Vanilla JS) na pasta `docs/` (`index.html`, `styles.css`, `app.js` e foto opcional `lazaro.jpg`), publicado gratuitamente via **GitHub Pages** (`https://imiguel.github.io/mega-da-miada/`), com identidade visual temática de gato laranja e design mobile-first.
+- **Backend (API JSON + Webhook):** Google Apps Script (V8, fuso `America/Sao_Paulo`, publicado como Web App com `executeAs: USER_DEPLOYING` e `access: ANYONE_ANONYMOUS`), usando `doGet` (`?action=info`, `?action=status`, `?action=meus-numeros`) e `doPost` (`action: 'reservar'` e webhooks do Mercado Pago).
 - **Banco de Dados (Google Sheets):**
   - Aba `Numeros`: colunas `numero, status, pedidoId, reservadoEm, nome, whatsapp` (status: `DISPONIVEL`, `RESERVADO`, `PAGO`).
   - Aba `Pedidos`: colunas `pedidoId, numeros, valorTotal, status, paymentId, nome, whatsapp, criadoEm, pagoEm` (status: `PENDENTE`, `PAGO`, `EXPIRADO`, `CANCELADO`).
   - Aba `Configuracoes`: pares `chave, valor` com padrões `TOTAL_NUMEROS = 500`, `VALOR_NUMERO = 5`, `MINUTOS_EXPIRACAO = 20`.
-- **Desenvolvimento e Deploy:** `clasp` com `rootDir: src` (isolando código `.gs`/`.html` e `appsscript.json` da documentação local) e repositório público no GitHub (`IMiguel/Projeto-Rifa`, sem segredos versionados) com GitHub Pages ativo em `main → /docs`.
+- **Desenvolvimento e Deploy:** `clasp` com `rootDir: src` (isolando código `.gs`/`.html` e `appsscript.json` da documentação local) e repositório público no GitHub (`IMiguel/mega-da-miada`, sem segredos versionados) com GitHub Pages ativo em `main → /docs`.
 - **Gateway de Pagamento:** API Pix do Mercado Pago em **Produção** (Checkout Transparente / API de Payments `/v1/payments`, chave Pix aleatória ativa na conta recebedora) com baixa automática via Webhook.
 
 ## 3. Restrições e Regras de Negócio
@@ -22,6 +24,7 @@
 - **Expiração de reserva:** Números reservados e não pagos expiram após `MINUTOS_EXPIRACAO` (padrão: 20 minutos), voltando para `DISPONIVEL` e marcando o pedido como `EXPIRADO`.
 - **Privacidade e segurança de exposição:**
   - `getRifaInfo()` nunca expõe nome, WhatsApp ou `pedidoId` de outros participantes ao frontend.
+  - `consultarMeusNumeros(whatsapp)` exige correspondência exata de WhatsApp com DDD (10–11 dígitos) e retorna apenas `pedidoId`, `status`, `numerosTexto` e `valorTotal` (sem expor nome completo nem dados de terceiros).
   - Funções internas do backend usam sufixo `_` (impedindo chamada direta via `google.script.run`); funções administrativas do menu validam `assertAdmin_()`.
   - `valorTotal` é sempre calculado no backend com base na aba `Configuracoes`.
   - O `Access Token` do Mercado Pago (`MP_ACCESS_TOKEN`) e a URL pública do webhook (`WEBHOOK_URL`) ficam armazenados exclusivamente em `PropertiesService.getScriptProperties()` no backend `.gs`, nunca no código nem no frontend.
@@ -47,8 +50,9 @@
 - ✅ Estrutura inicial com `clasp` (`rootDir: src`), GitHub e configuração automática da planilha (500 números).
 - ✅ Navegação mobile (abas por centena, filtro, sorteio aleatório), modal de reserva (Nome + WhatsApp), `LockService` e expiração automática (testado).
 - ✅ Integração completa com API Pix do Mercado Pago (`POST /v1/payments`, QR Code + Copia e Cola, polling no modal, baixa automática no `doPost(e)` e ferramentas de teste/reconciliação no menu `Rifa`) — testada em produção com R$ 5,00.
-- ✅ Frontend estático em `docs/` publicado no GitHub Pages (`https://imiguel.github.io/Projeto-Rifa/`) + API JSON no `Code.gs` — **testado com sucesso no celular de terceiro (janela normal via WhatsApp), validando carregamento (`GET`) e geração de QR Code Pix (`POST`)**.
-- ⏳ **Próximos passos ao retomar:** ajustes finais (visual/conteúdo da campanha e melhorias desejadas), limpeza dos dados de teste na planilha (`Numeros` e `Pedidos`) e encurtamento do link para divulgação oficial.
+- ✅ Frontend estático em `docs/` publicado no GitHub Pages + API JSON no `Code.gs` — validado no celular de terceiro (janela normal via WhatsApp).
+- ✅ Identidade visual "Mega da Miada" (tema gato laranja, espaço para `docs/lazaro.jpg`, prêmio R$ 300,00, sorteio 31/12/2026, barra de progresso) + consulta "Meus Números" implementados — **aguardando renomear o repositório no GitHub para `mega-da-miada`, atualizar a implantação no Apps Script e subir `docs/lazaro.jpg`**.
+- ⏳ **Checklist de lançamento:** limpar registros de teste na planilha (`Numeros` e `Pedidos`) e divulgar `https://imiguel.github.io/mega-da-miada/`.
 
 ## 6. Fora de Escopo (MVP)
 - Pagamento por cartão de crédito ou boleto (apenas Pix).
@@ -63,3 +67,4 @@
 - **05/12/2026 (v5):** Implementada integração Pix com Mercado Pago em 2 fases (com rollback), validação ativa Zero-Trust de webhook no `doPost(e)`, `payer.email` técnico automático, margem de 2 min na expiração, tela de QR Code + Copia e Cola + polling no modal e menu de teste/reconciliação.
 - **05/12/2026 (v6):** Migrado frontend público para pasta `docs/` (GitHub Pages) consumindo o Google Apps Script como API JSON (`doGet`/`doPost` com `credentials: 'omit'` e `text/plain` no `POST`), resolvendo definitivamente o bug de múltiplas contas Google em celulares.
 - **05/12/2026 (v7 — `/sync-context`):** Registrada ativação oficial do GitHub Pages (`main → /docs`, repo público sem segredos), validação ponta a ponta no celular de terceiro em janela normal (`GET` + `POST` gerando QR Code Pix em produção) e checklist final de pré-lançamento para a próxima sessão.
+- **05/12/2026 (v8):** Definida identidade oficial **Mega da Miada** (URL `mega-da-miada`, prêmio R$ 300,00, sorteio 31/12/2026), aplicada paleta temática de gato laranja com espaço para foto `docs/lazaro.jpg` + barra de progresso e implementada consulta privada **Meus Números** (`?action=meus-numeros`).

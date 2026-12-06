@@ -50,7 +50,7 @@ function reservarNumeros(payload) {
   // Fase 2: criação do Pix fora do lock (não trava outros compradores durante chamada HTTP)
   let pix;
   try {
-    const descricao = `Rifa do Lázaro - ${reserva.pedidoId} (${dados.numeros.length} nº)`;
+    const descricao = `Mega da Miada (Lazaro) - ${reserva.pedidoId} (${dados.numeros.length} nº)`;
     pix = criarPagamentoPix_({
       pedidoId: reserva.pedidoId,
       valorTotal: reserva.valorTotal,
@@ -79,6 +79,72 @@ function reservarNumeros(payload) {
     qrCode: pix.qrCode,
     qrCodeBase64: pix.qrCodeBase64,
     numerosAtualizados: reserva.numerosAtualizados,
+  };
+}
+
+/**
+ * Permite ao comprador consultar seus próprios números (PAGO ou PENDENTE ativo)
+ * informando o WhatsApp exato com DDD. Por privacidade, não expõe nome nem dados de terceiros.
+ */
+function consultarMeusNumeros(whatsapp) {
+  let digits = String(whatsapp || '').replace(/\D/g, '');
+  if ((digits.length === 12 || digits.length === 13) && digits.startsWith('55')) {
+    digits = digits.slice(2);
+  }
+  if (digits.length < 10 || digits.length > 11) {
+    throw new Error('Informe um WhatsApp válido com DDD (ex: (11) 99999-9999).');
+  }
+
+  const config = getConfig_();
+  const minutosExpiracao = Number(config.MINUTOS_EXPIRACAO) || DEFAULT_CONFIG.MINUTOS_EXPIRACAO;
+  const limiteComMargem = minutosExpiracao + MARGEM_EXPIRACAO_MINUTOS_;
+  const agoraMs = Date.now();
+
+  const encontrados = listPedidosByWhatsapp_(digits);
+  const pedidosVisiveis = [];
+
+  encontrados.forEach((pedido) => {
+    let statusAtual = pedido.status;
+
+    if (statusAtual === STATUS_PEDIDO.EXPIRADO || statusAtual === STATUS_PEDIDO.CANCELADO) {
+      return;
+    }
+
+    if (statusAtual === STATUS_PEDIDO.PENDENTE) {
+      // Se acabou de pagar antes do webhook, sincroniza até 2 pendentes ativos para mostrar PAGO na hora.
+      if (pedido.paymentId && pedidosVisiveis.length < 5) {
+        try {
+          const sync = sincronizarPagamentoComPlanilha_(pedido.paymentId);
+          if (sync && sync.status === STATUS_PEDIDO.PAGO) {
+            statusAtual = STATUS_PEDIDO.PAGO;
+          }
+        } catch (err) {
+          console.warn('consultarMeusNumeros: erro ao sincronizar %s: %s', pedido.pedidoId, err);
+        }
+      }
+
+      // Se ainda estiver PENDENTE mas já passou do prazo de expiração, não exibe como reserva ativa.
+      if (statusAtual === STATUS_PEDIDO.PENDENTE && isReservaExpirada_(pedido.criadoEm, agoraMs, limiteComMargem)) {
+        return;
+      }
+    }
+
+    pedidosVisiveis.push({
+      pedidoId: pedido.pedidoId,
+      status: statusAtual,
+      numerosTexto: pedido.numerosTexto,
+      valorTotal: pedido.valorTotal,
+      criadoEm: pedido.criadoEm,
+      pagoEm: pedido.pagoEm,
+    });
+  });
+
+  // Mais recentes primeiro
+  pedidosVisiveis.reverse();
+
+  return {
+    ok: true,
+    pedidos: pedidosVisiveis,
   };
 }
 
