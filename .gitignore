@@ -1,4 +1,29 @@
-﻿node_modules/
-Thumbs.db
-.DS_Store
+﻿# Credenciais e segredos (nunca versionar)
+.clasprc.json
 .env
+.env.*
+*.pem
+*.key
+credentials.json
+service-account*.json
+
+# Backups/exportações de planilhas (evita vazar dados pessoais de participantes)
+*.xlsx
+*.xls
+*.csv
+
+# Node / ferramentas locais
+node_modules/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.tmp
+*.bak
