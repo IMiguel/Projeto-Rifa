@@ -56,8 +56,8 @@ button, label {
 }
 
 .hero-avatar {
-  width: 92px;
-  height: 92px;
+  width: 112px;
+  height: 112px;
   margin: 0 auto 12px;
   border-radius: 50%;
   border: 4px solid #fed7aa;
@@ -72,6 +72,7 @@ button, label {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 62% 14%;
   display: block;
 }
 .hero-avatar-img[hidden] { display: none; }

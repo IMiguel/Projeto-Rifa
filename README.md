@@ -1,13 +1,13 @@
 # 🐱 Mega da Miada — Rifa Solidária do Lázaro
 
-Plataforma web de rifa solidária 100% automática criada para arrecadar fundos para a cirurgia do gatinho laranja **Lázaro**.
+Plataforma web de rifa solidária 100% automática criada para arrecadar fundos para o tratamento do gatinho laranja **Lázaro**.
 
 🔗 **Acesse a rifa:** https://imiguel.github.io/mega-da-miada/
 
 ---
 
 ## Sobre a Campanha
-- **Propósito:** Custear a cirurgia veterinária do Lázaro 🧡
+- **Propósito:** Custear o tratamento veterinário do Lázaro 🧡
 - **Números:** 500 números (`001` a `500`) a **R$ 5,00** cada
 - **Prêmio:** **R$ 300,00** via Pix
 - **Data do sorteio:** **31 de dezembro de 2026**

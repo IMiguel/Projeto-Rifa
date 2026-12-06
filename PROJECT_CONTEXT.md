@@ -1,9 +1,9 @@
-# Contexto do Projeto: Mega da Miada — Rifa Solidária Automática (Cirurgia do Lázaro)
+# Contexto do Projeto: Mega da Miada — Rifa Solidária Automática (Tratamento do Lázaro)
 
 ## 1. Objetivo e Público
 - **Nome da campanha:** Mega da Miada (Rifa Solidária do Lázaro).
 - **Objetivo:** Criar uma plataforma web de rifa online 100% automática, acessível por link direto (Instagram, WhatsApp, Facebook), onde participantes escolhem números disponíveis, pagam via Pix (QR Code / Copia e Cola) e têm seus números confirmados automaticamente sem precisar enviar comprovantes.
-- **Propósito:** Arrecadar fundos para custear a cirurgia do gatinho laranja Lázaro.
+- **Propósito:** Arrecadar fundos para custear o tratamento veterinário do gatinho laranja Lázaro.
 - **Prêmio e sorteio:** Prêmio de R$ 300,00 (via Pix) com sorteio em **31 de dezembro de 2026**.
 - **Quantidade e valor:** 500 números (`001` a `500`) a R$ 5,00 cada (meta de R$ 2.500,00), com possibilidade de seleção de múltiplos números em uma única cobrança.
 - **Público:** Apoiadores e doadores acessando principalmente via celular (mobile-first) e o administrador da rifa.
@@ -70,3 +70,4 @@
 - **05/12/2026 (v8):** Definida identidade oficial **Mega da Miada** (URL `mega-da-miada`, prêmio R$ 300,00, sorteio 31/12/2026), aplicada paleta temática de gato laranja com espaço para foto `docs/lazaro.jpg` + barra de progresso e implementada consulta privada **Meus Números** (`?action=meus-numeros`).
 - **05/12/2026 (v9 — `/sync-context`):** Registrados renomeação concluída do repositório para `IMiguel/mega-da-miada`, inclusão da foto real `docs/lazaro.jpeg` (corrigida extensão `.jpg` → `.jpeg` no `docs/index.html` e adicionada `og:image` para prévia no WhatsApp) e atualização do checklist final.
 - **05/12/2026 (v10):** Adicionado limite anti-abuso de 50 números por pedido (`MAX_NUMEROS_POR_PEDIDO_` no backend + trava no frontend), refinamentos finais de responsividade mobile (`safe-area-inset-bottom`, `92dvh`, `touch-action: manipulation`, cards sem quebra em telas 320–360px) e ajustes de textos no topo e botão de consulta.
+- **05/12/2026 (v11):** Ajustada comunicação da campanha de "cirurgia" para "tratamento do Lázaro" (*"Nos ajude com os custos do tratamento do laranjinha!"*) e adicionado cache-busting `?v=2` em `lazaro.jpeg` para substituição da foto.
