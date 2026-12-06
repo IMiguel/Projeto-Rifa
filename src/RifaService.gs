@@ -6,6 +6,8 @@
  */
 
 const LOCK_TIMEOUT_MS_ = 15000;
+/** Limite máximo de números por pedido para evitar travamento abusivo da grade. */
+const MAX_NUMEROS_POR_PEDIDO_ = 50;
 /**
  * Folga (em minutos) além do vencimento do Pix antes de liberar os números na planilha,
  * evitando corrida caso o comprador pague no último segundo antes da expiração.
@@ -26,6 +28,7 @@ function getRifaInfo() {
   return {
     valorNumero,
     minutosExpiracao,
+    maxNumerosPorPedido: MAX_NUMEROS_POR_PEDIDO_,
     numeros: mapearNumerosPublicos_(rows, agoraMs, minutosExpiracao + MARGEM_EXPIRACAO_MINUTOS_),
   };
 }
@@ -444,6 +447,10 @@ function validarPayloadReserva_(payload) {
 
   if (numerosUnicos.length === 0 || numerosUnicos.length !== new Set(payload.numeros).size) {
     throw new Error('Lista de números inválida.');
+  }
+
+  if (numerosUnicos.length > MAX_NUMEROS_POR_PEDIDO_) {
+    throw new Error(`Você pode reservar no máximo ${MAX_NUMEROS_POR_PEDIDO_} números por pedido.`);
   }
 
   const nome = String(payload.nome || '').trim().replace(/\s+/g, ' ');

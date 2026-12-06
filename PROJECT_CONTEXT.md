@@ -20,7 +20,7 @@
 
 ## 3. Restrições e Regras de Negócio
 - **Baixa 100% automática:** Nenhum comprovante manual deve ser exigido do comprador; a confirmação de pagamento ocorre via webhook do Mercado Pago.
-- **Prevenção de concorrência:** Dois usuários não podem reservar o mesmo número ao mesmo tempo (uso obrigatório de `LockService.getScriptLock()` com escrita em lote e `SpreadsheetApp.flush()`).
+- **Prevenção de concorrência e anti-abuso:** Dois usuários não podem reservar o mesmo número ao mesmo tempo (uso obrigatório de `LockService.getScriptLock()` com escrita em lote e `SpreadsheetApp.flush()`), com limite máximo de **50 números por pedido** (validado no backend e no frontend) para impedir travamento abusivo da grade.
 - **Expiração de reserva:** Números reservados e não pagos expiram após `MINUTOS_EXPIRACAO` (padrão: 20 minutos), voltando para `DISPONIVEL` e marcando o pedido como `EXPIRADO`.
 - **Privacidade e segurança de exposição:**
   - `getRifaInfo()` nunca expõe nome, WhatsApp ou `pedidoId` de outros participantes ao frontend.
@@ -69,3 +69,4 @@
 - **05/12/2026 (v7 — `/sync-context`):** Registrada ativação oficial do GitHub Pages (`main → /docs`, repo público sem segredos), validação ponta a ponta no celular de terceiro em janela normal (`GET` + `POST` gerando QR Code Pix em produção) e checklist final de pré-lançamento para a próxima sessão.
 - **05/12/2026 (v8):** Definida identidade oficial **Mega da Miada** (URL `mega-da-miada`, prêmio R$ 300,00, sorteio 31/12/2026), aplicada paleta temática de gato laranja com espaço para foto `docs/lazaro.jpg` + barra de progresso e implementada consulta privada **Meus Números** (`?action=meus-numeros`).
 - **05/12/2026 (v9 — `/sync-context`):** Registrados renomeação concluída do repositório para `IMiguel/mega-da-miada`, inclusão da foto real `docs/lazaro.jpeg` (corrigida extensão `.jpg` → `.jpeg` no `docs/index.html` e adicionada `og:image` para prévia no WhatsApp) e atualização do checklist final.
+- **05/12/2026 (v10):** Adicionado limite anti-abuso de 50 números por pedido (`MAX_NUMEROS_POR_PEDIDO_` no backend + trava no frontend), refinamentos finais de responsividade mobile (`safe-area-inset-bottom`, `92dvh`, `touch-action: manipulation`, cards sem quebra em telas 320–360px) e ajustes de textos no topo e botão de consulta.

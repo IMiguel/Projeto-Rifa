@@ -22,6 +22,7 @@ function doGet(e) {
         ok: true,
         valorNumero: info.valorNumero,
         minutosExpiracao: info.minutosExpiracao,
+        maxNumerosPorPedido: info.maxNumerosPorPedido,
         numeros: info.numeros,
       });
     } catch (err) {

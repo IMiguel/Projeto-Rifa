@@ -15,6 +15,7 @@
   const state = {
     valorNumero: 5,
     minutosExpiracao: 20,
+    maxNumerosPorPedido: 50,
     numeros: [],
     digitos: 3,
     faixaAtiva: 0,
@@ -305,6 +306,7 @@
       const info = await apiGetInfo();
       state.valorNumero = Number(info.valorNumero) || 5;
       state.minutosExpiracao = Number(info.minutosExpiracao) || 20;
+      state.maxNumerosPorPedido = Number(info.maxNumerosPorPedido) || 50;
       atualizarListaNumeros(info.numeros);
     } catch (err) {
       console.error(err);
@@ -603,6 +605,12 @@
   });
 
   el.btnAleatorio.addEventListener('click', () => {
+    if (state.selecionados.size >= state.maxNumerosPorPedido) {
+      mostrarFeedbackRapido(
+        `Limite de ${state.maxNumerosPorPedido} números por pedido atingido. Finalize este Pix para escolher mais!`
+      );
+      return;
+    }
     const candidatos = state.numeros.filter(
       (item) => item.disponivel && !state.selecionados.has(item.numero)
     );
@@ -631,6 +639,12 @@
     if (state.selecionados.has(numero)) {
       state.selecionados.delete(numero);
     } else {
+      if (state.selecionados.size >= state.maxNumerosPorPedido) {
+        mostrarFeedbackRapido(
+          `Limite de ${state.maxNumerosPorPedido} números por pedido atingido. Finalize este Pix para escolher mais!`
+        );
+        return;
+      }
       state.selecionados.add(numero);
     }
     btn.classList.toggle('selecionado');
